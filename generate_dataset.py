@@ -55,7 +55,7 @@ def main():
   # If the user has provided a file containing a list of seeds, we must determine the number of
   # files to generate from it. If not, then we use args.nb_seq
   if args.seeds != "":
-    with open(args.seeds, newline='') as f:
+    with open(args.seeds, newline='', encoding="utf-8") as f:
       csv_reader = csv.reader(f, delimiter=';')
       csv_lines = []
       for csv_line in csv_reader:
@@ -71,21 +71,18 @@ def main():
 
   # For each of the N sequences...
   for i in range(nb_seq_to_generate):
-    # Display progress to the user
-    print(f"Generating sequence {i+1}/{nb_seq_to_generate}...")
-
-    # If a seed file has been provided, then it is used for generating the sequence 
+    # If a seed file has been provided, then it is used for generating the sequence
     # Otherwise, we select a seed based on current date and time, and select a map based on it
     # The seed/map is also saved as the output file name, for reproducibility purposes
     if args.seeds != "":
-      out_name, seed, map, sun_alt, cloudiness = csv_lines[i]
-      if map not in maps:
-        raise Exception(f"Map {map} is not part of the list of maps!")
+      out_name, seed, map_name, sun_alt, cloudiness = csv_lines[i]
+      if map_name not in maps:
+        raise ValueError(f"Map {map_name} is not part of the list of maps!")
     else:
       seed = datetime.now().strftime("%Y%m%d_%H%M%S")
       random.seed(seed)
-      map = random.choice(maps)
-      out_name = f"{map}_{seed}"
+      map_name = random.choice(maps)
+      out_name = f"{map_name}_{seed}"
       sun_alt = random.randint(-90, 90)
       cloudiness = random.randint(0, 100)
 
@@ -97,6 +94,9 @@ def main():
     if exists(output_file):
       print(f"File {output_file} already exists, skipping!")
       continue
+
+    # Otherwise, we display progress to the user
+    print(f"Generating sequence {i+1}/{nb_seq_to_generate} ({out_name})...")
 
     # And we finally call the sequence generation script with the args
     subprocess.run(["python3", "generate_sequence.py", "--map", map, "--seed", seed,

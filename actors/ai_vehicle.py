@@ -28,7 +28,7 @@ class AIVehicle:
     self.vehicle = world.try_spawn_actor(self.get_random_blueprint(), transform)
     if self.vehicle is None:
       return
-    
+
     # We enable its autopilot mode if required
     self.vehicle.set_autopilot(args.no_autopilot)
 

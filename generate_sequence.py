@@ -14,6 +14,7 @@ https://github.com/eduardohenriquearnold/CODD
 """
 
 import csv
+from os import fspath
 import random
 from time import sleep
 
@@ -22,9 +23,9 @@ import cv2
 import numpy as np
 from tqdm import tqdm
 
-from ai_pedestrian import AIPedestrian
-from ai_vehicle import AIVehicle
-from ego_vehicle import EgoVehicle
+from actors.ai_pedestrian import AIPedestrian
+from actors.ai_vehicle import AIVehicle
+from actors.ego_vehicle import EgoVehicle
 from generate_sequence_args import parse_args
 from visualize_recording import viz_depth_image, viz_events, viz_point_cloud, viz_rgb_image
 
@@ -34,6 +35,20 @@ def main():
 
   # We begin by collecting the command-line args
   args = parse_args()
+
+  # We monkey-patch the savez_compressed function from NumPy if needed, to allow for a better
+  # compression of the saved files without requiring the users to patch it by themselves.
+  # For more info, see https://github.com/numpy/numpy/issues/20995 and
+  # https://stackoverflow.com/a/78187029
+  if args.compressed:
+    def zipfile_factory(file, *args, **kwargs):
+      if not hasattr(file, "read"):
+        file = fspath(file)
+      import zipfile
+      kwargs["allowZip64"] = True
+      kwargs["compresslevel"] = 1
+      return zipfile.ZipFile(file, *args, **kwargs)
+    np.lib.npyio.zipfile_factory = zipfile_factory
 
   # We set the random seed
   random.seed(args.seed)
@@ -158,7 +173,7 @@ def main():
         ego_vehicle.depth_queue.pop(0)
         if args.preview:
           viz_depth_image(depth_image)
-      
+
       # If a full point cloud was generated, we convert, save, and optionally display it
       # Note: to ensure a good correlation between the depth images and the point clouds, we
       # generate the point clouds at the full frequency (otherwise CARLA would fragment them into
@@ -204,12 +219,12 @@ def main():
 
     if args.compressed:
       np.savez_compressed(args.output_file, events=events_queue, depth_images=depth_images_queue,
-        lidar_clouds=lidar_clouds_queue, rgb_images=rgb_images_queue)
+                          lidar_clouds=lidar_clouds_queue, rgb_images=rgb_images_queue)
     else:
       np.savez(args.output_file, events=events_queue, depth_images=depth_images_queue,
-        lidar_clouds=lidar_clouds_queue, rgb_images=rgb_images_queue)
+               lidar_clouds=lidar_clouds_queue, rgb_images=rgb_images_queue)
 
-    with open(args.csv_file, 'a', newline='') as csv_file:
+    with open(args.csv_file, 'a', newline='', encoding="utf-8") as csv_file:
       csv_writer = csv.writer(csv_file, delimiter=';')
       csv_writer.writerow([args.output_file.split('/')[-1], len(lidar_clouds_queue), args.map])
 

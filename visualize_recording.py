@@ -37,8 +37,8 @@ def viz_events(events, args):
 
 
 def viz_depth_image(depth_image):
-  """Converts, normalizes and displays the edge image"""
-  color_map = plt.get_cmap("inferno")
+  """Converts, normalizes and displays the depth image"""
+  color_map = plt.get_cmap("turbo")
   depth_image = depth_image.astype(np.float32)
   depth_image = ((depth_image[:, :, 2] + depth_image[:, :, 1]*256.0 + depth_image[:, :, 0]*256.0*256.0)/(256.0*256.0*256.0 - 1))
   depth_image_log = cv2.log(depth_image)
@@ -53,7 +53,7 @@ def viz_point_cloud(point_cloud):
   """Creates a projection of the point cloud in an image and displays it"""
 
   # We get the color map we will use for the depths
-  color_map = plt.get_cmap("inferno")
+  color_map = plt.get_cmap("turbo")
 
   # We create a false camera, of resolution 1280x720, with a 90° FOV, aligned with the LiDAR sensor
   # R_c_l is the rotation matrix from LiDAR to camera, to correct the axes
@@ -87,7 +87,7 @@ def viz_point_cloud(point_cloud):
     if pt[0] >= 0 and pt[0] < 1280 and pt[1] >= 0 and pt[1] < 720:
       cv2.circle(lidar_proj, (int(pt[0]), int(pt[1])), 1, depths[i], cv2.FILLED)
   lidar_proj /= np.max(lidar_proj)
-  
+
   # We convert to the color map in use, and don't forget to convert from RGBA to BGRA
   lidar_img = color_map(lidar_proj)
   lidar_img[:, :, :3] = lidar_img[:, :, 2::-1]
@@ -119,7 +119,7 @@ def main():
   # Once everything is read, we can close the file as it is no longer needed
   sequence.close()
 
-  # We know that the events and depth images are produced at the highest frequency and are
+  # We know that the events and depth maps are produced at the highest frequency and are
   # synchronized: we display them at every time step, and check if a new LiDAR cloud or RGB image
   # was produced
   lidar_index = 0

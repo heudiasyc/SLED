@@ -133,12 +133,12 @@ class EgoVehicle:
     return bp
 
 
-  def get_lidar_bp(self, lidar_hz, points_per_cloud, range, channels, upper_fov, lower_fov):
+  def get_lidar_bp(self, lidar_hz, points_per_cloud, max_range, channels, upper_fov, lower_fov):
     """Gets and configures the LiDAR blueprint"""
     bp = self.world.get_blueprint_library().find("sensor.lidar.ray_cast")
     bp.set_attribute("rotation_frequency", str(lidar_hz))
     bp.set_attribute("points_per_second", str(lidar_hz*points_per_cloud))
-    bp.set_attribute("range", str(range))
+    bp.set_attribute("range", str(max_range))
     bp.set_attribute("channels", str(channels))
     bp.set_attribute("upper_fov", str(upper_fov))
     bp.set_attribute("lower_fov", str(lower_fov))

@@ -42,29 +42,6 @@ micromamba install python=3.8 matplotlib opencv tqdm -c conda-forge
 pip3 install -U carla==0.9.14
 ```
 
-### Tweaking NumPy's data compression
-
-Generating the full dataset without compression will result in a size on disk between 1.5 and 1.6 TB. In order to save some space, we save generated data as a compressed version, resulting in a size on disk between 500 and 600 GB.
-
-However, when trying to save data with compression enabled in NumPy, a default high compression level is used, which is very time-consuming.
-
-Therefore, following [this issue](https://github.com/numpy/numpy/issues/20995), we encourage you to change the compression level to a lower value.\
-To do so, as this feature is not currently natively supported in NumPy, you will need to manually modify the `numpy/lib/npyio.py` file (in our case, this file was located in `~/micromamba/pkgs/numpy-1.24.1-py38hab0fcb9_0/lib/python3.8/site-packages/numpy/lib/npyio.py`).
-
-Once found, replace the following line:
-
-```py
-zipf = zipfile_factory(file, mode="w", compression=compression)
-```
-
-with:
-
-```py
-zipf = zipfile_factory(file, mode="w", compression=compression, compresslevel=1)
-```
-
-We use here a compression level of 1, as higher compression levels are much more time consuming and do not reduce dataset size by much.
-
 ## Generating the dataset
 
 In order to generate the dataset, you first need to launch the CARLA simulator. In a first terminal, navigate to the install location of CARLA, and use the following command:
@@ -232,4 +209,4 @@ depth_val = depth_image[0, 0]
 
 ## Code details
 
-The code was developed so as to be as simple and as clean as possible. Each file and each function was properly documented, so do not hesitate to take a look at them!
+The code was developed to be as simple and as clean as possible. Each file and each function was properly documented, so do not hesitate to take a look at them!
